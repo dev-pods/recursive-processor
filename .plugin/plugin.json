@@ -1,0 +1,9 @@
+{
+	"name": "recursive-processor",
+	"version": "1.0.0",
+	"description": "GitHub Copilot recursive utility subagent for divide-and-conquer list processing, parallel subagent fan-out/fan-in, and depth-limited orchestration (max depth 5 in VS Code). Not user-invocable.",
+	"keywords": ["recursive", "divide-and-conquer", "subagents", "parallel"],
+	"agents": "../agents/",
+	"commands": "../commands/",
+	"skills": "../skills/"
+}
