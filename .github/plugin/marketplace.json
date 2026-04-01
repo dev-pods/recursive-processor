@@ -1,0 +1,18 @@
+{
+  "name": "devpods_recursive-processor",
+  "owner": {
+    "name": "devpods"
+  },
+  "metadata": {
+    "description": "Enable recursive processing of lists and tasks with GitHub Copilot.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "recursive-processor",
+      "description": "Enable recursive processing of lists and tasks with GitHub Copilot.",
+      "version": "1.0.0",
+      "source": "."
+    }
+  ]
+}
