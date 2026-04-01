@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecursiveProcessor</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --heading: #f0f6fc;
+      --accent: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-teal: #24BFA5;
+      --code-bg: #21262d;
+      --muted: #8b949e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 { color: var(--heading); font-size: 1.4rem; }
+    header .badge { font-size: 0.75rem; background: var(--code-bg); color: var(--muted); border: 1px solid var(--border); border-radius: 12px; padding: 0.2rem 0.6rem; }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    section { margin-bottom: 2.5rem; }
+
+    h2 {
+      color: var(--heading);
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    p { margin-bottom: 0.85rem; }
+
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.15em 0.4em;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      color: #f8b4d9;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+    }
+
+    ul, ol {
+      padding-left: 1.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.35rem; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .badges a img { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--code-bg);
+      color: var(--heading);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+
+    td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: var(--code-bg); }
+
+    .tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.88em;
+      color: var(--text);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      margin-right: 0.4rem;
+      font-weight: 600;
+    }
+
+    .tag-subagent { background: #1f3a5f; color: var(--accent); }
+    .tag-false    { background: #3d1f1f; color: #f97583; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔁 RecursiveProcessor</h1>
+  <span class="badge">subagent-only</span>
+  <span class="badge">depth max: 5</span>
+</header>
+
+<main>
+
+  <section>
+    <p>
+      <code>RecursiveProcessor</code> is a GitHub Copilot <strong>subagent utility</strong> for recursive
+      divide-and-conquer list processing. It is designed to be invoked by other agents/tools
+      (not directly by end users), splitting a list into two ordered halves, processing both branches,
+      and merging the results while respecting VS Code nesting limits.
+    </p>
+  </section>
+
+  <section>
+    <h2>Canonical contract at a glance</h2>
+    <p>The normative behavior is defined in <code>agents/RecursiveProcessor.agent.md</code>.</p>
+    <ul>
+      <li><span class="tag tag-false">user-invocable: false</span> subagent-only design</li>
+      <li>Default <code>depth</code> is <code>1</code></li>
+      <li>Maximum nesting depth is <code>5</code></li>
+      <li><code>depth &gt; 5</code> must always process locally/directly (never spawn subagents)</li>
+      <li><code>len(list) &gt; 4</code> uses recursive split-and-process</li>
+      <li><code>len(list) &lt;= 4</code> processes locally/directly</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Prerequisites</h2>
+    <p>Nested subagents are disabled by default in VS Code. Enable this setting to allow recursive subagent fan-out:</p>
+    <pre><code>chat.subagents.allowInvocationsFromSubagents: true</code></pre>
+    <div class="badges">
+      <a href="vscode://settings/chat.subagents.allowInvocationsFromSubagents">
+        <img src="https://img.shields.io/badge/VS_Code-Open_setting-007ACC" alt="Open in VS Code" />
+      </a>
+      <a href="vscode-insiders://settings/chat.subagents.allowInvocationsFromSubagents">
+        <img src="https://img.shields.io/badge/VS_Code_Insiders-Open_setting-24BFA5" alt="Open in VS Code Insiders" />
+      </a>
+    </div>
+
+    <h2 style="margin-top:1.5rem;">VSCode Chat Plug-in</h2>
+    <p>Agent plugins are currently in preview. Enable the following setting:</p>
+    <pre><code>chat.plugins.enabled: true</code></pre>
+    <div class="badges">
+      <a href="vscode://settings/chat.plugins.enabled">
+        <img src="https://img.shields.io/badge/VS_Code-Open_setting-007ACC" alt="Open in VS Code" />
+      </a>
+      <a href="vscode-insiders://chat.plugins.enabled">
+        <img src="https://img.shields.io/badge/VS_Code_Insiders-Open_setting-24BFA5" alt="Open in VS Code Insiders" />
+      </a>
+    </div>
+    <p>After enabling, install the plugin with one click:</p>
+    <div class="badges">
+      <a href="vscode://chat-plugin/install?source=dev-pods/recursive-processor">
+        <img src="https://img.shields.io/badge/Install_Chat_Plugin-VS_Code-blue" alt="Install Chat Plugin VS Code" />
+      </a>
+      <a href="vscode-insiders://chat-plugin/install?source=dev-pods/recursive-processor">
+        <img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Chat_Plugin-24BFA5" alt="Install Chat Plugin VS Code Insiders" />
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Local fallback when nested subagents are disabled</h2>
+    <p>
+      If nested subagent invocation is unavailable, <code>RecursiveProcessor</code> must fall back to
+      <strong>local direct processing</strong> in the current invocation.
+    </p>
+    <ul>
+      <li>Correctness is preserved.</li>
+      <li>Parallelism is reduced.</li>
+      <li>End-to-end latency may increase for large lists.</li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Split when <code>len(list) &gt; 4</code></th>
+          <th>Subagent spawning</th>
+          <th>Parallel branches</th>
+          <th>Expected performance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ON</strong> (<code>allowInvocationsFromSubagents=true</code>)</td>
+          <td>Yes</td>
+          <td>Yes</td>
+          <td>Yes (left and right in the same batch)</td>
+          <td>Better parallel fan-out on large inputs</td>
+        </tr>
+        <tr>
+          <td><strong>OFF</strong></td>
+          <td>Yes (logical split may still be applied)</td>
+          <td>No</td>
+          <td>No</td>
+          <td>Correct but typically slower for large inputs</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Algorithm</h2>
+    <p>Each invocation receives a list and a current <code>depth</code> (default <code>1</code>).</p>
+    <ol>
+      <li>If <code>depth &gt; 5</code>: process all items locally/directly. Never spawn subagents.</li>
+      <li>If <code>depth == 5</code>: process all items locally/directly (spawning would exceed platform limit).</li>
+      <li>Otherwise, if <code>len(list) &gt; 4</code>:
+        <ul>
+          <li>Split using the exact odd-size rule: left half gets <code>ceil(n/2)</code>, right half gets <code>floor(n/2)</code></li>
+          <li>If nested subagents are enabled, invoke both halves as <code>RecursiveProcessor</code> subagents <strong>in the same parallel batch</strong> with <code>depth + 1</code>.</li>
+          <li>If nested subagents are disabled, process both halves locally/directly.</li>
+          <li>Merge both branch results.</li>
+        </ul>
+      </li>
+      <li>Otherwise (<code>len(list) &lt;= 4</code>): process items locally/directly.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Subagent description format</h2>
+    <pre><code>Level {N} | Group {X}/{T} | {first_item} → {last_item}</code></pre>
+    <ul>
+      <li><code>N</code> = subagent depth (<code>current_depth + 1</code>)</li>
+      <li><code>X</code> = 1-based group index at that level</li>
+      <li><code>T</code> = total groups at that level (<code>2^(N-1)</code>)</li>
+      <li><code>first_item</code> / <code>last_item</code> = boundaries of the assigned slice</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Repository structure</h2>
+    <div class="tree">recursive-processor/
+├── agents/
+│   └── RecursiveProcessor.agent.md   # Canonical subagent contract
+├── commands/
+│   └── taxonomy-example.prompt.md    # Example prompt for recursive list processing
+└── skills/
+    └── recursive-processor/
+        └── SKILL.md                  # Project skill that teaches when/how to invoke the subagent</div>
+  </section>
+
+  <section>
+    <h2>Included example: biological taxonomy</h2>
+    <p><code>commands/taxonomy-example.prompt.md</code> demonstrates recursive processing on a list of 40 animals across 5 levels:</p>
+    <pre><code>Level 1 (root): 40 items → split
+Level 2:        2 groups of 20 → split (parallel when enabled)
+Level 3:        4 groups of 10 → split (parallel when enabled)
+Level 4:        8 groups of  5 → split (parallel when enabled)
+Level 5:       16 groups of ≤3 → local direct processing</code></pre>
+    <p>This yields the expected divide-and-conquer execution tree and bottom-up result merge.</p>
+  </section>
+
+  <section>
+    <h2>Usage model</h2>
+    <p><code>RecursiveProcessor</code> is intended to be orchestrated by other agents and skills in this repository.</p>
+    <ul>
+      <li><code>skills/recursive-processor/SKILL.md</code> teaches discovery and usage patterns.</li>
+      <li>The taxonomy prompt is a repository example for invoking that orchestration flow.</li>
+    </ul>
+    <p>This project is repository-scoped and focused on reusable recursive processing behavior.</p>
+  </section>
+
+</main>
+
+<footer>
+  <a href="https://github.com/dev-pods/recursive-processor">dev-pods/recursive-processor</a> &mdash; GitHub Copilot subagent utility
+</footer>
+
+</body>
+</html>
